@@ -267,7 +267,6 @@ export function renderPublicationForm(sectionId, entry) {
   >Fill from DOI</button>`;
   html += `</div>`;
 
-
   html += renderCheckbox(
     entry.openAccess,
     "Open Access",
@@ -378,7 +377,7 @@ export function renderJournalForm(sectionId, entry) {
 
 export function renderEventForm(sectionId, entry) {
   const isExhibition = entry.type === "exhibition";
-  const isTalk = entry.type === "talk"; // <-- NEW: Flag to check if it's a talk
+  const isTalk = entry.type === "talk";
   const showTheme = !isExhibition;
 
   let html = '<div class="space-y-2 text-sm">';
@@ -386,16 +385,14 @@ export function renderEventForm(sectionId, entry) {
 
   html += renderInput(entry.title, "Title", sectionId, entry.id, "title");
 
-  // NEW: Add Speaker field specifically for Talks
   if (isTalk) {
     html += renderInput(entry.speaker, "Speaker / Presenter", sectionId, entry.id, "speaker");
   }
 
-  // NEW: Dynamic dropdown options based on whether it's a Talk or Event
-  const typeOptions = isTalk 
-    ? ["Lecture", "Presentation", "Public Talk", "Custom"] 
+  const typeOptions = isTalk
+    ? ["Lecture", "Presentation", "Public Talk", "Custom"]
     : ["Conference", "Festival", "Exhibition", "Custom"];
-    
+
   const defaultOption = isTalk ? "Lecture" : entry.type.charAt(0).toUpperCase() + entry.type.slice(1);
 
   html += `<div class="flex gap-2">`;
@@ -421,12 +418,10 @@ export function renderEventForm(sectionId, entry) {
   html += `</div>`;
 
   if (showTheme) {
-    // Tweak the placeholder text if it's a talk
     html += renderInput(entry.theme, isTalk ? "Host Institution / Context" : "Theme", sectionId, entry.id, "theme");
   }
 
   html += `<div class="flex items-center gap-2">`;
-  // NEW: Render a single Date for talks, or Date Range for conferences
   if (isTalk) {
     html += renderDateInput(entry.date, sectionId, entry.id, "date");
     html += renderInput(
@@ -578,30 +573,47 @@ export function renderTextForm(sectionId, entry) {
 
 export function renderSections() {
   const container = document.getElementById("sectionsContainer");
+  const jumpBar = document.getElementById("sectionJumpBar");
   const scrollTop = container.scrollTop;
+
+  const sections = state.get().sections;
+
+  if (jumpBar) {
+    jumpBar.innerHTML = sections
+      .map(
+        (s) =>
+          `<button
+            type="button"
+            onclick="const el = document.querySelector('[data-section-id=\\'${s.id}\\']'); if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }"
+            class="px-2 py-1 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded border border-gray-700 transition"
+          >${escapeHtml(s.title)} (${s.entries.length})</button>`,
+      )
+      .join("");
+  }
 
   container.innerHTML = "";
 
-  state.get().sections.forEach((section) => {
-    const sectionDiv = document.createElement("div");
+  sections.forEach((section) => {
+    const sectionDiv = document.createElement("details");
+    sectionDiv.open = true;
     sectionDiv.className =
-      "mb-6 p-4 bg-gray-800 rounded-lg shadow-md border border-gray-700";
-    sectionDiv.draggable = false; // Section itself not draggable - only the handle is
+      "mb-6 p-4 bg-gray-800 rounded-lg shadow-md border border-gray-700 scroll-mt-28";
+    sectionDiv.draggable = false;
     sectionDiv.dataset.sectionId = section.id;
 
     let html = `
-      <div class="flex justify-between items-center mb-4">
-      <div class="flex items-center gap-3">
-                <div class="flex flex-col">
-                  <button onclick="moveSectionUp('${section.id}')" class="text-gray-400 hover:text-white leading-none text-xs" title="Move Up">▲</button>
-                  <button onclick="moveSectionDown('${section.id}')" class="text-gray-400 hover:text-white leading-none text-xs" title="Move Down">▼</button>
-                </div>
-                <h3 class="text-lg font-bold text-blue-300">
-                  ${section.title}
-                </h3>
-              </div>
-        <button onclick="deleteSection('${section.id}')" class="text-red-400 hover:text-red-300 text-sm font-semibold hover:bg-red-900/30 px-2 py-1 rounded">Delete</button>
-      </div>
+      <summary class="flex justify-between items-center mb-4 cursor-pointer list-none">
+        <div class="flex items-center gap-3">
+          <div class="flex flex-col">
+            <button onclick="event.stopPropagation(); moveSectionUp('${section.id}')" class="text-gray-400 hover:text-white leading-none text-xs" title="Move Up">▲</button>
+            <button onclick="event.stopPropagation(); moveSectionDown('${section.id}')" class="text-gray-400 hover:text-white leading-none text-xs" title="Move Down">▼</button>
+          </div>
+          <h3 class="text-lg font-bold text-blue-300">
+            ${escapeHtml(section.title)}
+          </h3>
+        </div>
+        <button onclick="event.stopPropagation(); deleteSection('${section.id}')" class="text-red-400 hover:text-red-300 text-sm font-semibold hover:bg-red-900/30 px-2 py-1 rounded">Delete</button>
+      </summary>
     `;
 
     html += '<div class="space-y-4">';
@@ -622,14 +634,12 @@ export function renderSections() {
     });
     html += "</div>";
 
-    // Add button at the end
     const entryConfig = getEntryConfig(section.type);
     html += `<button onclick="addEntry('${section.id}', '${entryConfig.type}')" class="mt-3 w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm transition font-medium">+ Add ${entryConfig.text}</button>`;
 
     sectionDiv.innerHTML = html;
     container.appendChild(sectionDiv);
 
-    // Attach entry drag handle listeners
     sectionDiv.querySelectorAll("[data-entry-id]").forEach((entryDiv) => {
       const dragHandle = entryDiv.querySelector(".entry-drag-handle");
       if (dragHandle) {
@@ -663,11 +673,9 @@ function renderEntryForm(sectionId, entry) {
     return renderPublicationForm(sectionId, entry);
   } else if (entry.type === "journalIssue") {
     return renderJournalForm(sectionId, entry);
-  } else if (["conference", "exhibition", "festival", "talk"].includes(entry.type)) { 
-    // ^^^ Added "talk" to this array so it routes to the Event Form
+  } else if (["conference", "exhibition", "festival", "talk"].includes(entry.type)) {
     return renderEventForm(sectionId, entry);
-  } else if (entry.type === "callForPapers") { 
-    // vvv The entire complex "talk" block that used to be here is now DELETED.
+  } else if (entry.type === "callForPapers") {
     return renderCallForm(sectionId, entry);
   } else if (entry.type === "media") {
     return renderMediaForm(sectionId, entry);
