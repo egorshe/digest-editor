@@ -83,49 +83,57 @@
                         </button>
                     </div>
 
-                    <div class="mb-6 flex gap-2 flex-wrap">
-                        <button
-                            onclick="exportJSON()"
-                            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-xs font-medium transition"
-                        >
-                            📄 Export JSON
-                        </button>
-                        <button
-                            onclick="importJSON()"
-                            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-xs font-medium transition"
-                        >
-                            📥 Import JSON
-                        </button>
-                        <button
-                            onclick="importZotero()"
-                            class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-xs font-semibold transition"
-                        >
-                            📚 Zotero
-                        </button>
-                        <button
-                            onclick="openGistModal('save')"
-                            class="px-3 py-1.5 bg-green-700 hover:bg-green-600 rounded text-xs font-bold transition"
-                        >
-                            ☁️ Save
-                        </button>
-                        <button
-                            onclick="openGistModal('load')"
-                            class="px-3 py-1.5 bg-yellow-700 hover:bg-yellow-600 rounded text-xs font-bold transition"
-                        >
-                            📁 Load
-                        </button>
-                        <button
-                            onclick="downloadMarkdown()"
-                            class="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-xs font-bold transition"
-                        >
-                            💾 Markdown
-                        </button>
-                        <button
-                            onclick="normalizeTitles()"
-                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 rounded text-xs font-semibold transition"
-                        >
-                            🔧 Normalize Titles
-                        </button>
+                    <div
+                        class="sticky top-0 z-10 bg-gray-900/95 backdrop-blur py-3 -mx-6 px-6 mb-6 border-b border-gray-800 space-y-2"
+                    >
+                        <div class="flex gap-2 flex-wrap">
+                            <button
+                                onclick="exportJSON()"
+                                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-xs font-medium transition"
+                            >
+                                📄 Export JSON
+                            </button>
+                            <button
+                                onclick="importJSON()"
+                                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-xs font-medium transition"
+                            >
+                                📥 Import JSON
+                            </button>
+                            <button
+                                onclick="importZotero()"
+                                class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-xs font-semibold transition"
+                            >
+                                📚 Zotero
+                            </button>
+                            <button
+                                onclick="openGistModal('save')"
+                                class="px-3 py-1.5 bg-green-700 hover:bg-green-600 rounded text-xs font-bold transition"
+                            >
+                                ☁️ Save
+                            </button>
+                            <button
+                                onclick="openGistModal('load')"
+                                class="px-3 py-1.5 bg-yellow-700 hover:bg-yellow-600 rounded text-xs font-bold transition"
+                            >
+                                📁 Load
+                            </button>
+                            <button
+                                onclick="downloadMarkdown()"
+                                class="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-xs font-bold transition"
+                            >
+                                💾 Markdown
+                            </button>
+                            <button
+                                onclick="normalizeTitles()"
+                                class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 rounded text-xs font-semibold transition"
+                            >
+                                🔧 Normalize Titles
+                            </button>
+                        </div>
+                        <div
+                            id="sectionJumpBar"
+                            class="flex gap-1.5 flex-wrap text-xs"
+                        ></div>
                     </div>
 
                     <div class="mb-8 p-4 bg-gray-800 rounded-lg shadow-lg">
