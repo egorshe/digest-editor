@@ -208,11 +208,10 @@ window.deleteAuthor = function (sectionId, entryId, idx) {
 };
 
 window.lookupAndFillDOI = async function (sectionId, entryId) {
-  // 1. Find the entry so we can read the current URL/DOI value
   const section = state.findSection(sectionId);
   const entry = section?.entries.find((e) => e.id === entryId);
   if (!entry) return;
- 
+
   const doiInput = entry.url?.trim();
   if (!doiInput) {
     UI.showAlert(
@@ -220,36 +219,29 @@ window.lookupAndFillDOI = async function (sectionId, entryId) {
     );
     return;
   }
- 
-  // 2. Show a loading state on the button
+
   const btn = document.getElementById(`doi-lookup-btn-${entryId}`);
   const originalText = btn?.textContent;
   if (btn) {
     btn.textContent = "Looking up…";
     btn.disabled = true;
   }
- 
+
   try {
-    // 3. Hit the Crossref API
     const patch = await IO.lookupDOI(doiInput, sectionId, entryId);
- 
-    // 4. Apply every returned field to state
+
     Object.entries(patch).forEach(([field, value]) => {
       if (field === "authors") {
-        // Authors need the full array replaced on the entry directly,
-        // then a notify — state has no bulk-author setter
         entry.authors = value;
       } else {
         state.updateEntry(sectionId, entryId, field, value);
       }
     });
- 
-    // If authors were patched we need a manual notify since we wrote directly
+
     if (patch.authors) state.notify();
- 
-    // 5. Re-render so the form reflects the new values
+
     UI.renderSections();
- 
+
     UI.showAlert(
       `✅ Filled ${Object.keys(patch).length} field(s) from Crossref.\nCheck the form and adjust anything that looks off.`,
     );
@@ -262,7 +254,6 @@ window.lookupAndFillDOI = async function (sectionId, entryId) {
     }
   }
 };
-
 
 window.resetState = function () {
   if (
@@ -463,7 +454,6 @@ window.openGistModal = async function (action) {
   document.getElementById("gistToken").value = persistedToken || "";
   document.getElementById("gistId").value = persistedId || "";
 
-  // Reset the gist list container
   const gistIdContainer = document.getElementById("gistIdContainer");
   gistIdContainer.innerHTML = `
     <label class="block text-sm mb-1 text-gray-400">Gist ID (Leave empty to create a new Gist)</label>
@@ -485,11 +475,9 @@ window.openGistModal = async function (action) {
     title.textContent = "Load Draft from Gist";
     button.textContent = "Load Draft";
 
-    // Auto-populate gist list if token is available
     if (persistedToken) {
       await populateGistList();
     } else {
-      // Show a button to load gists once token is entered
       gistIdContainer.innerHTML += `
         <button
           onclick="refreshGistList()"
@@ -549,7 +537,6 @@ window.gistAction = async function () {
   }
 };
 
-// NEW: Populate the gist list dropdown
 window.populateGistList = async function () {
   const gistIdContainer = document.getElementById("gistIdContainer");
 
@@ -621,7 +608,6 @@ window.populateGistList = async function () {
   }
 };
 
-// NEW: Load the selected Gist from the dropdown
 window.loadSelectedGist = function () {
   const selector = document.getElementById("gistSelector");
   const selectedId = selector?.value;
@@ -631,12 +617,10 @@ window.loadSelectedGist = function () {
     return;
   }
 
-  // Populate the Gist ID field and trigger load
   document.getElementById("gistId").value = selectedId;
   gistAction();
 };
 
-// NEW: Refresh the gist list (useful if token was just entered)
 window.refreshGistList = async function () {
   const token = document.getElementById("gistToken").value;
 
@@ -645,7 +629,6 @@ window.refreshGistList = async function () {
     return;
   }
 
-  // Persist the token
   gistManager.persistToken(token);
 
   await populateGistList();
@@ -657,8 +640,6 @@ function updatePreview() {
   const data = state.get();
   const frontmatter = UI.getFrontmatterFromDOM();
 
-  // Reuse the exact same builder used for the exported .md file, so the
-  // preview and the download can never drift out of sync again.
   const md = IO.buildDigest({ ...data, frontmatter });
 
   document.getElementById("preview").textContent = md;
