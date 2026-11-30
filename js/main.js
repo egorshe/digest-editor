@@ -300,7 +300,17 @@ window.normalizeTitles = function () {
     });
   });
 
-  window.cleanAbstract = function (sectionId, entryId) {
+  if (count > 0) {
+    state.notify();
+    UI.renderSections();
+    updatePreview();
+    UI.showAlert(`Normalized ${count} title(s) to Title Case.`);
+  } else {
+    UI.showAlert("No titles needed normalization.");
+  }
+};
+
+window.cleanAbstract = function (sectionId, entryId) {
   const section = state.findSection(sectionId);
   const entry = section?.entries.find((e) => e.id === entryId);
   if (!entry || !entry.abstract) return;
