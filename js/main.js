@@ -1,11 +1,10 @@
 import { state } from "./state.js";
 import { sectionTypes } from "./config.js";
-import { debounce, toTitleCase } from "./utils.js";
+import { debounce, toTitleCase, cleanAbstractText } from "./utils.js";
 import { collectLocations } from "./frontmatter.js";
 import * as IO from "./io.js";
 import * as UI from "./ui.js";
 import { gistManager } from "./gist.js";
-import { debounce, toTitleCase, cleanAbstractText } from "./utils.js";
 
 // === INITIALIZATION ===
 window.onload = function () {
