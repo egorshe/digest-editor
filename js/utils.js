@@ -131,3 +131,42 @@ export function safeLocalStorage() {
     },
   };
 }
+
+export function cleanAbstractText(text) {
+  if (!text) return text;
+
+  const normalized = String(text).replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return "";
+
+  const blocks = normalized.split(/\n\s*\n+/);
+
+  return blocks
+    .map((block) => {
+      const cleaned = block.replace(/([A-Za-zÀ-ÿĀ-žА-яЁё])-\s*\n\s*/g, "$1");
+
+      const lines = cleaned
+        .split("\n")
+        .map((line) => line.replace(/[ \t]+/g, " ").trim())
+        .filter(Boolean);
+
+      if (lines.length <= 1) return lines[0] || "";
+
+      let result = lines[0];
+      for (let i = 1; i < lines.length; i++) {
+        const prev = result;
+        const curr = lines[i];
+
+        const endsSentence = /[.!?:;…]["”’')\]]*$/.test(prev);
+        const startsCapital = /^[A-ZÀ-ÖØ-ÞĀ-ŽА-ЯЁ]/.test(curr);
+
+        if (!endsSentence || !startsCapital) {
+          result += " " + curr;
+        } else {
+          result += "\n" + curr;
+        }
+      }
+
+      return result.replace(/[ \t]{2,}/g, " ");
+    })
+    .join("\n\n");
+}
