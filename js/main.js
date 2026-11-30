@@ -5,6 +5,7 @@ import { collectLocations } from "./frontmatter.js";
 import * as IO from "./io.js";
 import * as UI from "./ui.js";
 import { gistManager } from "./gist.js";
+import { debounce, toTitleCase, cleanAbstractText } from "./utils.js";
 
 // === INITIALIZATION ===
 window.onload = function () {
@@ -300,6 +301,21 @@ window.normalizeTitles = function () {
     });
   });
 
+  window.cleanAbstract = function (sectionId, entryId) {
+  const section = state.findSection(sectionId);
+  const entry = section?.entries.find((e) => e.id === entryId);
+  if (!entry || !entry.abstract) return;
+
+  const cleaned = cleanAbstractText(entry.abstract);
+  if (cleaned !== entry.abstract) {
+    state.updateEntry(sectionId, entryId, "abstract", cleaned);
+    UI.renderSections();
+    updatePreview();
+  } else {
+    UI.showAlert("Abstract already looks clean.");
+  }
+};
+  
   if (count > 0) {
     state.notify();
     UI.renderSections();
