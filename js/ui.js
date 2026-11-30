@@ -274,7 +274,7 @@ html += renderCheckbox(
     entry.id,
     "openAccess",
   );
-  html += `
+    html += `
     <div class="space-y-1">
       <div class="flex justify-between items-center">
         <span class="text-xs text-gray-400">Abstract</span>
@@ -294,7 +294,6 @@ html += renderCheckbox(
       )}
     </div>
   `;
-```[cite: 8]
 
   html += renderEditorialFields(sectionId, entry);
 
