@@ -324,16 +324,6 @@ window.cleanAbstract = function (sectionId, entryId) {
     UI.showAlert("Abstract already looks clean.");
   }
 };
-  
-  if (count > 0) {
-    state.notify();
-    UI.renderSections();
-    updatePreview();
-    UI.showAlert(`Normalized ${count} title(s) to Title Case.`);
-  } else {
-    UI.showAlert("No titles needed normalization.");
-  }
-};
 
 window.toggleLocationsEditor = function () {
   const content = document.getElementById("locationsEditorContent");
