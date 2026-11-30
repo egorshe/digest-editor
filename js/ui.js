@@ -267,20 +267,34 @@ export function renderPublicationForm(sectionId, entry) {
   >Fill from DOI</button>`;
   html += `</div>`;
 
-  html += renderCheckbox(
+html += renderCheckbox(
     entry.openAccess,
     "Open Access",
     sectionId,
     entry.id,
     "openAccess",
   );
-  html += renderTextarea(
-    entry.abstract,
-    "Abstract",
-    sectionId,
-    entry.id,
-    "abstract",
-  );
+  html += `
+    <div class="space-y-1">
+      <div class="flex justify-between items-center">
+        <span class="text-xs text-gray-400">Abstract</span>
+        <button
+          type="button"
+          onclick="cleanAbstract('${sectionId}', '${entry.id}')"
+          title="Remove unwanted PDF line breaks while keeping paragraphs"
+          class="px-2 py-0.5 bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs rounded border border-gray-600 transition"
+        >Clean Line Breaks</button>
+      </div>
+      ${renderTextarea(
+        entry.abstract,
+        "Abstract",
+        sectionId,
+        entry.id,
+        "abstract",
+      )}
+    </div>
+  `;
+```[cite: 8]
 
   html += renderEditorialFields(sectionId, entry);
 
