@@ -338,12 +338,15 @@ export function generateEventMarkdown(entry) {
       md += addLineBreak();
       }
   } else if (entry.dateStart) {
-    md += `Dates: ${entry.dateStart}${entry.dateEnd ? " to " + entry.dateEnd : ""}`;
+    const isRange = entry.dateEnd && entry.dateEnd !== entry.dateStart;
+    md += isRange
+      ? `Event dates: ${entry.dateStart} to ${entry.dateEnd}`
+      : `Event date: ${entry.dateStart}`;
     md += addLineBreak();
   }
 
   if (entry.cfpDeadline) {
-    md += `CfP Deadline: ${entry.cfpDeadline}`;
+    md += `Submission deadline: ${entry.cfpDeadline}`;
     md += addLineBreak();
   }
 
@@ -386,7 +389,7 @@ export function generateCallMarkdown(entry) {
   }
 
   if (entry.deadline) {
-    md += `Deadline: ${entry.deadline}`;
+    md += `Submission deadline: ${entry.deadline}`;
     md += addLineBreak();
   }
 
