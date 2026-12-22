@@ -108,15 +108,15 @@ function renderTextarea(
   >${escapeHtml(value || "")}</textarea>`;
 }
 
-function renderDateInput(value, sectionId, entryId, field) {
-  return `<input
+function renderDateInput(value, sectionId, entryId, field, label) {
+  return `<label class="flex flex-col gap-1 text-xs text-gray-300">${label}<input
     type="date"
     value="${escapeHtml(value || "")}"
     class="min-w-[10rem] flex-[0_0_auto] p-2 bg-gray-600 rounded border border-transparent focus:border-blue-500 focus:outline-none"
     data-section="${sectionId}"
     data-entry="${entryId}"
     data-field="${field}"
-  >`;
+  ></label>`;
 }
 
 function renderSelect(
@@ -436,7 +436,7 @@ export function renderEventForm(sectionId, entry) {
 
   html += `<div class="flex items-center gap-2">`;
   if (isTalk) {
-    html += renderDateInput(entry.date, sectionId, entry.id, "date");
+    html += renderDateInput(entry.date, sectionId, entry.id, "date", "Date");
     html += renderInput(
       entry.timeRange,
       "Time (e.g. 17:00-19:00)",
@@ -446,8 +446,8 @@ export function renderEventForm(sectionId, entry) {
       "flex-1 min-w-[8rem]",
     );
   } else {
-    html += renderDateInput(entry.dateStart, sectionId, entry.id, "dateStart");
-    html += renderDateInput(entry.dateEnd, sectionId, entry.id, "dateEnd");
+    html += renderDateInput(entry.dateStart, sectionId, entry.id, "dateStart", "Event starts");
+    html += renderDateInput(entry.dateEnd, sectionId, entry.id, "dateEnd", "Event ends");
   }
   html += `</div>`;
 
@@ -457,6 +457,7 @@ export function renderEventForm(sectionId, entry) {
       sectionId,
       entry.id,
       "cfpDeadline",
+      "Submission deadline",
     ).replace("flex-1", "w-full");
   }
 
@@ -506,6 +507,7 @@ export function renderCallForm(sectionId, entry) {
     sectionId,
     entry.id,
     "deadline",
+    "Submission deadline",
   ).replace("flex-1", "w-full");
   html += renderInput(entry.url, "URL", sectionId, entry.id, "url");
 
