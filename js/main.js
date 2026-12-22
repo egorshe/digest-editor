@@ -80,6 +80,17 @@ function attachInputListeners() {
         const value =
           e.target.type === "checkbox" ? e.target.checked : e.target.value;
         state.updateEntry(sectionId, entryId, field, value);
+
+        // Native date pickers open on their value's month, so seed the end date
+        if (field === "dateStart" && value) {
+          const end = container.querySelector(
+            `[data-entry="${entryId}"][data-field="dateEnd"]`,
+          );
+          if (end && (!end.value || end.value < value)) {
+            end.value = value;
+            state.updateEntry(sectionId, entryId, "dateEnd", value);
+          }
+        }
       }
     },
     true,
